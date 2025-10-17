@@ -3,7 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 const routes = [
   {
     path: '/',
-    name: 'Home',
+    name: 'home',
     component: () => import('../views/home.vue'),
   },
   {
@@ -16,7 +16,15 @@ const routes = [
     name: 'TV',
     component: () => import('../views/TvView.vue'),
   },
+  {
+  path: '/movie/:movieId',
+  name: 'MovieDetails',
+  component: () => import('../views/MovieDetailsView.vue'),
+  props: true,
+},
+
 ];
+
 
 const router = createRouter({
   history: createWebHistory(),
@@ -24,3 +32,5 @@ const router = createRouter({
 });
 
 export default router;
+
+
