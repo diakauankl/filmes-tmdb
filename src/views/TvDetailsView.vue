@@ -1,22 +1,26 @@
 <script setup>
-  import { defineProps, onMounted } from 'vue';
-  import { useTvStore } from '@/stores/tv';
-  const tvStore = useTvStore();
+import { defineProps, onMounted } from 'vue';
+import { useTvStore } from '@/stores/tv';
 
-  const props = defineProps({
-    tvId: {
-      type: Number,
-      required: true,
-    },
-  });
+const tvStore = useTvStore();
 
-  onMounted(async () => {
-    await tvStore.getTvDetail(props.tvId);
-  });
+const props = defineProps({
+  tvId: {
+    type: Number,
+    required: true,
+  },
+});
+
+console.log('tvId recebido:', props.tvId);
+
+onMounted(async () => {
+  await tvStore.getTvDetail(props.tvId);
+  console.log(' Dados carregados:', tvStore.currentTv);
+});
 </script>
 
 <template>
-  <div class="main">
+  <div v-if="tvStore.currentTv" class="main">
     <div class="content">
       <img
         :src="`https://image.tmdb.org/t/p/w185${tvStore.currentTv.poster_path}`"
@@ -24,36 +28,38 @@
       />
 
       <div class="details">
-        <h1>Filme: {{ tvStore.currentTv.name }}</h1>
+        <h1>{{ tvStore.currentTv.name }}</h1>
         <p>{{ tvStore.currentTv.tagline }}</p>
         <p>{{ tvStore.currentTv.overview }}</p>
         <p>Avaliação: {{ tvStore.currentTv.vote_average }}</p>
       </div>
     </div>
+
+    <p>Produtoras</p>
+    <div class="companies">
+      <template
+        v-for="company in tvStore.currentTv.production_companies"
+        :key="company.id"
+      >
+        <img
+          v-if="company.logo_path"
+          :src="`https://image.tmdb.org/t/p/w92${company.logo_path}`"
+          :alt="company.name"
+        />
+        <p v-else>{{ company.name }}</p>
+      </template>
+    </div>
   </div>
 
-  <p>Produtoras</p>
-  <div class="companies">
-    <template
-      v-for="company in tvStore.currentTv.production_companies"
-      :key="company.id"
-    >
-      <img
-        v-if="company.logo_path"
-        :src="`https://image.tmdb.org/t/p/w92${company.logo_path}`"
-        :alt="company.name"
-      />
-      <p v-else>{{ company.name }}</p>
-    </template>
-  </div>
+  <p v-else>Carregando detalhes...</p>
 </template>
 
 <style scoped>
-  .companies {
-    display: flex;
-    flex-direction: row;
-    column-gap: 3rem;
-    align-items: center;
-    margin-bottom: 2rem;
-  }
+.companies {
+  display: flex;
+  flex-direction: row;
+  column-gap: 3rem;
+  align-items: center;
+  margin-bottom: 2rem;
+}
 </style>

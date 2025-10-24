@@ -4,16 +4,22 @@ import api from '@/plugins/axios';
 
 export const useTvStore = defineStore('tv', () => {
   const state = reactive({
-    currentTv: {},
+    currentTv: null,
   });
 
   const currentTv = computed(() => state.currentTv);
 
   const getTvDetail = async (tvId) => {
-    const response = await api.get(`Tv/${tvId}`);
-    state.currentTv = response.data;
+    try {
+      const response = await api.get(`tv/${tvId}`, {
+        params: { language: 'pt-BR' },
+      });
+      state.currentTv = response.data;
+    } catch (error) {
+      console.error('Erro ao buscar detalhes da série:', error);
+      state.currentTv = null;
+    }
   };
 
   return { currentTv, getTvDetail };
 });
-

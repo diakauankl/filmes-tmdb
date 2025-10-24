@@ -26,7 +26,7 @@ const routes = [
   path: '/tv/:tvId',
   name: 'TvDetails',
   component: () => import('../views/TvDetailsView.vue'),
-  props: true,
+  props: route => ({ tvId: Number(route.params.tvId) }), 
 },
 
 ];
