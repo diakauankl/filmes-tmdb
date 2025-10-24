@@ -1,83 +1,69 @@
 <script setup>
-  import { ref, onMounted } from 'vue';
-  import { useRouter } from 'vue-router'
-  import { useGenreStore } from '@/stores/genre';
-  import api from '@/plugins/axios';
-  import Loading from 'vue-loading-overlay';
+import { ref, onMounted } from 'vue';
+import api from '@/plugins/axios';
+import Loading from 'vue-loading-overlay';
+import { useGenreStore } from '@/stores/genre';
+import { useRouter } from 'vue-router'
 
-  const formatDate = (date) => new Date(date).toLocaleDateString('pt-BR');
-  const genreStore = useGenreStore();
-  const isLoading = ref(false);
-  const router = useRouter()
-  const genres = ref([]);
-  const tvs = ref([]);
+const genreStore = useGenreStore();
+const isLoading = ref(false);
+const tvs = ref([]);
+const router = useRouter()
 
-  onMounted(async () => {
-  isLoading.value = true;
-  await genreStore.getAllGenres('tv');
-  isLoading.value = false;
-});
-
-
- const listTvs = async (genreId) => {
+const listTvs = async (genreId) => {
   genreStore.setCurrentGenreId(genreId);
   isLoading.value = true;
   const response = await api.get('discover/tv', {
     params: {
       with_genres: genreId,
-      language: 'pt-BR',
-    },
+      language: 'pt-BR'
+    }
   });
-  tvs.value = response.data.results;
+  tvs.value = response.data.results
   isLoading.value = false;
 };
 
 function openTv(tvId) {
-  router.push({ name: 'tvDetails', params: { tvId } });
+  router.push({ name: 'TvDetails', params: { tvId } });
 }
-</script>
 
+const formatDate = (date) => new Date(date).toLocaleDateString('pt-BR');
+
+onMounted(async () => {
+  isLoading.value = true;
+  await genreStore.getAllGenres('tv');
+  isLoading.value = false;
+});
+</script>
 <template>
-  <h1>Progamas</h1>
+  <h1>Programas de TV</h1>
   <ul class="genre-list">
-      <li
-    v-for="genre in genreStore.genres"
-    :key="genre.id"
-    @click="listTvs(genre.id)"
-    class="genres"
-    :class="{ active: genre.id === genreStore.currentGenreId }"
-  >
-    {{ genre.name }}
-  </li>
+    <li v-for="genre in genreStore.genres" :key="genre.id" @click="listTvs(genre.id)" class="genre-item"
+    :class="{ active: genre.id === genreStore.currentGenreId }">
+      {{ genre.name }}
+    </li>
   </ul>
   <loading v-model:active="isLoading" is-full-page />
-
   <div class="tv-list">
-  <div v-for="tv in tvs" :key="tv.id" class="tv-card">
-    <img
-    :src="`https://image.tmdb.org/t/p/w500${tv.poster_path}`"
-    :alt="tv.name"
-    @click="openTv(tv.id)"
-    />
-    <div class="tv-details">
-      <p class="tv-name">{{ tv.name }}</p>
-     <p class="tv-release-date">{{ formatDate(tv.release_date) }}</p>
+    <div v-for="tv in tvs" :key="tv.id" class="tv-card">
 
-      <p class="tv-genres">
-      <span
-      v-for="genre_id in tv.genre_ids"
-      :key="genre_id"
-      @click="listTvs(genre_id)"
-      :class="{ active: genre_id === genreStore.currentGenreId }"
-      >
-      {{ genreStore.getGenreName(genre_id) }}
-      </span>
-      </p>
-
+      <img :src="`https://image.tmdb.org/t/p/w500${tv.poster_path}`" :alt="tv.name"
+      @click="openTv(tv.id)"/>
+      <div class="tv-details">
+        <p class="tv-name">{{ tv.name }}</p>
+        <p class="tv-release-date">{{ formatDate(tv.first_air_date) }}</p>
+        <p class="tv-genres">
+          <span
+          v-for="genre_id in tv.genre_ids"
+          :key="genre_id"
+          @click="listTvs(genre_id)"
+          :class="{ active: genre_id === genreStore.currentGenreId }">
+            {{ genreStore.getGenreName(genre_id) }}
+          </span>
+        </p>
+      </div>
     </div>
   </div>
-</div>
-
 </template>
 <style scoped>
 .genre-list {

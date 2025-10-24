@@ -9,7 +9,6 @@
   const genreStore = useGenreStore();
   const isLoading = ref(false);
   const router = useRouter()
-  const genres = ref([]);
   const movies = ref([]);
 
   onMounted(async () => {

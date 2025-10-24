@@ -3,7 +3,6 @@
   import { useTvStore } from '@/stores/tv';
   const tvStore = useTvStore();
 
-
   const props = defineProps({
     tvId: {
       type: Number,
@@ -12,7 +11,7 @@
   });
 
   onMounted(async () => {
-    await tvStore.gettvDetail(props.tvId);
+    await tvStore.getTvDetail(props.tvId);
   });
 </script>
 
@@ -21,14 +20,13 @@
     <div class="content">
       <img
         :src="`https://image.tmdb.org/t/p/w185${tvStore.currentTv.poster_path}`"
-        :alt="tvStore.currentTv.title"
+        :alt="tvStore.currentTv.name"
       />
 
       <div class="details">
-        <h1>Filme: {{ tvStore.currentTv.title }}</h1>
+        <h1>Filme: {{ tvStore.currentTv.name }}</h1>
         <p>{{ tvStore.currentTv.tagline }}</p>
         <p>{{ tvStore.currentTv.overview }}</p>
-        <p>Orçamento: ${{ tvStore.currentTv.budget }}</p>
         <p>Avaliação: {{ tvStore.currentTv.vote_average }}</p>
       </div>
     </div>
